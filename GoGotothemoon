@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Space Mission: Meteor Strike</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background: #0b0d17; color: white; text-align: center; overflow: hidden; }
+        h1 { margin: 10px; color: #ffcc00; }
+        #score-board { font-size: 24px; margin-bottom: 10px; }
+        
+        /* สร้างตาราง 5x5 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 70px);
+            grid-template-rows: repeat(5, 70px);
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .cell {
+            width: 70px;
+            height: 70px;
+            background: #1a1c2c;
+            border: 2px solid #333;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        /* ตกแต่งอุกกาบาตและระเบิด */
+        .meteor::after { content: '☄️'; }
+        .bomb::after { content: '💣'; }
+        
+        .hidden { display: none; }
+        
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚀 ภารกิจปกป้องยานอวกาศ</h1>
+    <div id="score-board">เวลา/คะแนน: <span id="score">0</span> วินาที</div>
+    
+    <div class="grid" id="game-grid">
+        </div>
+
+    <button id="start-btn" onclick="startGame()">เริ่มเกม</button>
+
+    <script>
+        const grid = document.getElementById('game-grid');
+        const scoreDisplay = document.getElementById('score');
+        const startBtn = document.getElementById('start-btn');
+        let score = 0;
+        let gameActive = false;
+        let scoreInterval;
+        let gameInterval;
+
+        // สร้างช่อง 5x5
+        for (let i = 0; i < 25; i++) {
+            const cell = document.createElement('div');
+            cell.classList.add('cell');
+            cell.setAttribute('data-id', i);
+            cell.addEventListener('click', handleClick);
+            grid.appendChild(cell);
+        }
+
+        function startGame() {
+            score = 0;
+            gameActive = true;
+            scoreDisplay.textContent = score;
+            startBtn.classList.add('hidden');
+            
+            // เริ่มนับคะแนนตามวินาที
+            scoreInterval = setInterval(() => {
+                score++;
+                scoreDisplay.textContent = score;
+            }, 1000);
+
+            // เริ่มสุ่มอุกกาบาต/ระเบิด
+            runGame();
+        }
+
+        function runGame() {
+            if (!gameActive) return;
+
+            // ล้างหน้าจอเก่า
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => cell.classList.remove('meteor', 'bomb'));
+
+            // สุ่มตำแหน่ง
+            const randomIndex = Math.floor(Math.random() * 25);
+            const isBomb = Math.random() < 0.3; // โอกาส 30% เป็นระเบิด
+
+            if (isBomb) {
+                cells[randomIndex].classList.add('bomb');
+            } else {
+                cells[randomIndex].classList.add('meteor');
+            }
+
+            // ความเร็วจะเร็วขึ้นเรื่อยๆ ตามคะแนน
+            let speed = Math.max(400, 1000 - (score * 10));
+            gameInterval = setTimeout(runGame, speed);
+        }
+
+        function handleClick(e) {
+            if (!gameActive) return;
+
+            const cell = e.currentTarget;
+            if (cell.classList.contains('bomb')) {
+                gameOver();
+            } else if (cell.classList.contains('meteor')) {
+                cell.classList.remove('meteor'); // ตีแล้วหายไป
+            }
+        }
+
+        function gameOver() {
+            gameActive = false;
+            clearInterval(scoreInterval);
+            clearTimeout(gameInterval);
+            alert("💥 ตูมมม! คุณกดโดนระเบิด\nคะแนนที่คุณทำได้: " + score + " วินาที");
+            startBtn.classList.remove('hidden');
+            startBtn.textContent = "เล่นใหม่อีกครั้ง";
+        }
+    </script>
+</body>
+</html>
